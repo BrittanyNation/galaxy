@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Particle Galaxy Explorer | Brittany Nation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --cosmic-purple: #8B5CF6;
+            --cosmic-blue: #06B6D4;
+            --cosmic-pink: #EC4899;
+            --deep-space: #0A0118;
+            --star-white: #E0F2FE;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--deep-space);
+            color: var(--star-white);
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .header {
+            padding: 2rem;
+            text-align: center;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--cosmic-purple), var(--cosmic-blue), var(--cosmic-pink));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 4s ease infinite;
+            text-transform: uppercase;
+            letter-spacing: 0.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: var(--cosmic-blue);
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            pointer-events: all;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            background: rgba(139, 92, 246, 0.2);
+            border: 2px solid var(--cosmic-purple);
+            color: var(--star-white);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: var(--cosmic-purple);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            border-color: var(--cosmic-pink);
+            color: var(--star-white);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+        }
+
+        .stats {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(10, 1, 24, 0.8);
+            border: 2px solid var(--cosmic-blue);
+            padding: 1.5rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            pointer-events: all;
+            animation: fadeInRight 1s ease-out 0.8s both;
+        }
+
+        .stats h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cosmic-blue);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            letter-spacing: 0.1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .stat-label {
+            color: var(--cosmic-purple);
+            margin-right: 1rem;
+        }
+
+        .stat-value {
+            color: var(--star-white);
+            font-weight: 600;
+        }
+
+        .instructions {
+            position: fixed;
+            bottom: 10rem;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: var(--cosmic-blue);
+            font-size: 0.9rem;
+            letter-spacing: 0.1rem;
+            animation: pulse 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 50px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                bottom: 2rem;
+            }
+
+            .stats {
+                top: auto;
+                bottom: 2rem;
+                left: 2rem;
+                right: auto;
+            }
+
+            .instructions {
+                bottom: 15rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+    
+    <div class="overlay">
+        <div class="header">
+            <h1>Particle Galaxy</h1>
+            <p>by Brittany Nation</p>
+        </div>
+
+        <div class="stats">
+            <h3>GALAXY STATS</h3>
+            <div class="stat-item">
+                <span class="stat-label">Particles:</span>
+                <span class="stat-value" id="particleCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">FPS:</span>
+                <span class="stat-value" id="fps">60</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Mode:</span>
+                <span class="stat-value" id="mode">Gravity</span>
+            </div>
+        </div>
+
+        <div class="instructions">
+            CLICK & DRAG TO CREATE COSMIC MATTER
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="gravityBtn">Gravity Mode</button>
+            <button class="btn" id="explosionBtn">Explosion Mode</button>
+            <button class="btn" id="resetBtn">Reset Galaxy</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        class Particle {
+            constructor(x, y, mode) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 3 + 1;
+                this.mode = mode;
+                
+                if (mode === 'gravity') {
+                    this.speedX = (Math.random() - 0.5) * 2;
+                    this.speedY = (Math.random() - 0.5) * 2;
+                } else {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 5 + 2;
+                    this.speedX = Math.cos(angle) * speed;
+                    this.speedY = Math.sin(angle) * speed;
+                }
+                
+                this.color = this.getRandomColor();
+                this.life = 1;
+                this.decay = Math.random() * 0.01 + 0.005;
+            }
+
+            getRandomColor() {
+                const colors = [
+                    'rgba(139, 92, 246, ',
+                    'rgba(6, 182, 212, ',
+                    'rgba(236, 72, 153, ',
+                    'rgba(224, 242, 254, '
+                ];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update(particles) {
+                if (this.mode === 'gravity') {
+                    // Gravity attraction to other particles
+                    particles.forEach(particle => {
+                        if (particle !== this) {
+                            const dx = particle.x - this.x;
+                            const dy = particle.y - this.y;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+                            
+                            if (distance < 150 && distance > 0) {
+                                const force = 0.1 / distance;
+                                this.speedX += dx * force;
+                                this.speedY += dy * force;
+                            }
+                        }
+                    });
+                    
+                    // Damping
+                    this.speedX *= 0.99;
+                    this.speedY *= 0.99;
+                } else {
+                    // Explosion mode - particles slow down
+                    this.speedX *= 0.98;
+                    this.speedY *= 0.98;
+                    this.life -= this.decay;
+                }
+
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Bounce off edges
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -0.8;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -0.8;
+
+                // Keep in bounds
+                this.x = Math.max(0, Math.min(canvas.width, this.x));
+                this.y = Math.max(0, Math.min(canvas.height, this.y));
+            }
+
+            draw() {
+                const alpha = this.mode === 'explosion' ? this.life : 0.8;
+                ctx.fillStyle = this.color + alpha + ')';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color + '0.5)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        let particles = [];
+        let mode = 'gravity';
+        let mouseDown = false;
+        let lastTime = performance.now();
+        let fps = 60;
+
+        canvas.addEventListener('mousedown', () => mouseDown = true);
+        canvas.addEventListener('mouseup', () => mouseDown = false);
+        canvas.addEventListener('mousemove', (e) => {
+            if (mouseDown) {
+                for (let i = 0; i < 5; i++) {
+                    particles.push(new Particle(e.x, e.y, mode));
+                }
+            }
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            mouseDown = true;
+            e.preventDefault();
+        });
+
+        canvas.addEventListener('touchend', () => mouseDown = false);
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (mouseDown) {
+                const touch = e.touches[0];
+                for (let i = 0; i < 5; i++) {
+                    particles.push(new Particle(touch.clientX, touch.clientY, mode));
+                }
+                e.preventDefault();
+            }
+        });
+
+        document.getElementById('gravityBtn').addEventListener('click', () => {
+            mode = 'gravity';
+            document.getElementById('mode').textContent = 'Gravity';
+        });
+
+        document.getElementById('explosionBtn').addEventListener('click', () => {
+            mode = 'explosion';
+            document.getElementById('mode').textContent = 'Explosion';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            particles = [];
+        });
+
+        function animate() {
+            const currentTime = performance.now();
+            fps = Math.round(1000 / (currentTime - lastTime));
+            lastTime = currentTime;
+
+            ctx.fillStyle = 'rgba(10, 1, 24, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles = particles.filter(particle => {
+                if (mode === 'explosion' && particle.life <= 0) return false;
+                return true;
+            });
+
+            particles.forEach(particle => {
+                particle.update(particles);
+                particle.draw();
+            });
+
+            // Draw connections in gravity mode
+            if (mode === 'gravity') {
+                particles.forEach((p1, i) => {
+                    particles.slice(i + 1).forEach(p2 => {
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 100) {
+                            ctx.strokeStyle = `rgba(139, 92, 246, ${0.2 * (1 - distance / 100)})`;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(p1.x, p1.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.stroke();
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('particleCount').textContent = particles.length;
+            document.getElementById('fps').textContent = fps;
+
+            requestAnimationFrame(animate);
+        }
+
+        // Initial particles
+        for (let i = 0; i < 50; i++) {
+            particles.push(new Particle(
+                Math.random() * canvas.width,
+                Math.random() * canvas.height,
+                'gravity'
+            ));
+        }
+
+        animate();
+    </script>
+</body>
+</html>
